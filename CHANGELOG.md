@@ -2,6 +2,12 @@
 
 Notable changes to this project are recorded here. This project follows Semantic Versioning.
 
+## [0.16.0] - 2026-12-15
+
+### Changed
+
+- Update the family dependencies to their latest published releases. The API and runtime behaviour are unchanged. To roll back, pin `@kubohiroya/turbowarp-async-input@0.15.1`.
+
 ## [0.15.1] - 2026-12-14
 
 ### Changed
