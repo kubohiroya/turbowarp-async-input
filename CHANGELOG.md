@@ -2,6 +2,12 @@
 
 Notable changes to this project are recorded here. This project follows Semantic Versioning.
 
+## [0.15.1] - 2026-12-14
+
+### Changed
+
+- Support Node.js 22.18.0 and later: `engines.node` is now `^22.18.0 || >=24`, and CI also runs on Node.js 22.18.0. The API and runtime behaviour are unchanged. To roll back, pin `@kubohiroya/turbowarp-async-input@0.15.0`.
+
 ## [0.10.1] - 2026-10-28
 
 ### Added
