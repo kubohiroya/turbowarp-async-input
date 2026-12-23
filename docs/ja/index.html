@@ -7,13 +7,30 @@
     <meta name="theme-color" content="#2f9d8f">
     <title>Async Input — 利用者ガイド</title>
     <link rel="canonical" href="https://kubohiroya.github.io/turbowarp-async-input/ja/">
-    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-async-input/">
-    <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-async-input/ja/">
     <link rel="alternate" hreflang="x-default" href="https://kubohiroya.github.io/turbowarp-async-input/">
     <link rel="stylesheet" href="../assets/styles.css">
-  </head>
+    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-async-input/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-async-input/ja/">
+  <link rel="stylesheet" href="../assets/package-overview.css">
+</head>
   <body>
     <a class="skip-link" href="#main">ガイド本文へ移動</a>
+<section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+  <div class="overview-panel">
+    <p class="overview-name">Async Input</p>
+    <h2 class="overview-purpose" id="overview-purpose">キー入力を待って反応</h2>
+    <div class="overview-example" role="img" aria-label="ステージでスペースキーを押すたびに回数を数え、入力の状態を変数に記録します。">
+      <span class="overview-value">Space</span>
+      <span aria-hidden="true">→</span>
+      <span class="overview-value overview-result">+1</span>
+    </div>
+  </div>
+</section>
+<div class="package-overview-guide">
+  <p>ステージでスペースキーを押すたびに回数を数え、入力の状態を変数に記録します。</p>
+  <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-async-input%2Fsamples%2Fwait-for-space.sb3">エディターで試す</a> · <a href="https://github.com/kubohiroya/turbowarp-async-input/blob/main/README.ja.md">使い方と利用条件</a></p>
+</div>
+
     <header class="app-bar">
       <div class="app-bar-inner">
         <a class="app-bar-brand" href="./" aria-label="Async Inputガイドの先頭">
@@ -467,7 +484,6 @@
     </footer>
   <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
        page in a shadow root, so it cannot disturb the styles below. -->
-  <script type="module"
-          src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
   </body>
 </html>
