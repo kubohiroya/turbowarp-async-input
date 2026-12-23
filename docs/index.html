@@ -7,8 +7,6 @@
     <meta name="theme-color" content="#2f9d8f">
     <title>Async Input — User Guide</title>
     <link rel="canonical" href="https://kubohiroya.github.io/turbowarp-async-input/">
-    <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-async-input/">
-    <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-async-input/ja/">
     <link rel="alternate" hreflang="x-default" href="https://kubohiroya.github.io/turbowarp-async-input/">
     <link rel="stylesheet" href="./assets/styles.css">
   <style id="block-reference-style">
@@ -20,9 +18,28 @@
 #extension-block-reference code{white-space:pre-wrap}
 #extension-block-reference a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 </style>
+  <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-async-input/">
+  <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-async-input/ja/">
+  <link rel="stylesheet" href="./assets/package-overview.css">
 </head>
   <body>
     <a class="skip-link" href="#main">Skip to the guide</a>
+<section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+  <div class="overview-panel">
+    <p class="overview-name">Async Input</p>
+    <h2 class="overview-purpose" id="overview-purpose">React to a key press.</h2>
+    <div class="overview-example" role="img" aria-label="Listen for Space on the stage, count each press and record the input state in a runtime variable.">
+      <span class="overview-value">Space</span>
+      <span aria-hidden="true">→</span>
+      <span class="overview-value overview-result">+1</span>
+    </div>
+  </div>
+</section>
+<div class="package-overview-guide">
+  <p>Listen for Space on the stage, count each press and record the input state in a runtime variable.</p>
+  <p><a href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&amp;project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-async-input%2Fsamples%2Fwait-for-space.sb3">Try in the editor</a> · <a href="https://github.com/kubohiroya/turbowarp-async-input/blob/main/README.md">Usage and requirements</a></p>
+</div>
+
     <header class="app-bar">
       <div class="app-bar-inner">
         <a class="app-bar-brand" href="./" aria-label="Async Input guide home">
@@ -502,7 +519,6 @@
 <!-- END COMPLETE BLOCK REFERENCE -->
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
-<script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
