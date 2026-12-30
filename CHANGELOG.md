@@ -2,6 +2,12 @@
 
 Notable changes to this project are recorded here. This project follows Semantic Versioning.
 
+## [0.16.1] - 2026-12-30
+
+### Added
+
+- Publish `dist/extension-package.json` and `dist/extension-manifest.json`, which an editor checks before it moves a project to another version. `dist/async-input.js` now starts with its version, package and repository. The API and runtime behaviour are unchanged. To roll back, pin `@kubohiroya/turbowarp-async-input@0.16.0`.
+
 ## [0.16.0] - 2026-12-15
 
 ### Changed
