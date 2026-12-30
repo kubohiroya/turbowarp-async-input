@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises';
 
 const distributionUrls = [
   new URL('../dist/async-input.js', import.meta.url),
+  new URL('../dist/extension-manifest.json', import.meta.url),
+  new URL('../dist/extension-package.json', import.meta.url),
   new URL('../dist/composition.js', import.meta.url),
   new URL('../dist/types/composition.d.ts', import.meta.url)
 ];

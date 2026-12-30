@@ -1,0 +1,137 @@
+{
+  "formatVersion": 1,
+  "id": "kubohiroyaasyncinput",
+  "blocks": [
+    {
+      "opcode": "listenForKey",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY_ID",
+          "type": "STRING"
+        },
+        {
+          "id": "RUNTIME_VAR",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "listenForKeyAndBroadcast",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY_ID",
+          "type": "STRING"
+        },
+        {
+          "id": "MESSAGE",
+          "type": "STRING"
+        },
+        {
+          "id": "RUNTIME_VAR",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "listenForPose",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "POSE_NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "RUNTIME_VAR",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "listenForTouch",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "RUNTIME_VAR",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "listenForTouchAndBroadcast",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "MESSAGE",
+          "type": "STRING"
+        },
+        {
+          "id": "RUNTIME_VAR",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "stopAllInputListeners",
+      "blockType": "COMMAND",
+      "arguments": []
+    },
+    {
+      "opcode": "stopAllKeyListeners",
+      "blockType": "COMMAND",
+      "arguments": []
+    },
+    {
+      "opcode": "stopAllPoseListeners",
+      "blockType": "COMMAND",
+      "arguments": []
+    },
+    {
+      "opcode": "stopListeningForKey",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "KEY_ID",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "stopListeningForPose",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "POSE_NAME",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "stopListeningForTouch",
+      "blockType": "COMMAND",
+      "arguments": []
+    }
+  ],
+  "menus": []
+}
