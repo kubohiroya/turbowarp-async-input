@@ -58,7 +58,7 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@11.28.8",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^22.18.0 || >=24"
   },
