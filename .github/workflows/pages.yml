@@ -7,8 +7,8 @@ on:
       - 'docs/**'
       - '.github/workflows/pages.yml'
       - 'samples/**'
-      - 'scripts/*samples.mjs'
-      - 'scripts/prepare-pages.mjs'
+      - 'pnpm-lock.yaml'
+      - 'extension-tools.json'
       - 'dist/**'
       - 'package.json'
   workflow_dispatch:
@@ -33,11 +33,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
 
-      - run: node scripts/prepare-pages.mjs
+      - run: pnpm run pages:build
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

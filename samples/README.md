@@ -6,6 +6,6 @@
 
 ## 編集と配信
 
-`wait-for-space/project.json`とSVGを編集し、Node.js 26で`node scripts/build-samples.mjs`を実行します。生成SB3をコミットし、`node scripts/build-samples.mjs --check`と`node --test scripts/verify-samples.mjs`で検査します。`node scripts/prepare-pages.mjs`は既存サイト・dist・SB3を`_site/`へ集約します。
+`wait-for-space/project.json`とSVGを編集し、Node.js 26で`pnpm run samples:build`を実行します。生成SB3をコミットし、`pnpm run samples:check`で検査します。`pnpm run pages:build`は既存サイト・dist・SB3を`_site/`へ集約します。
 
 unsandboxed拡張の検証対象JSをSB3に同梱し、配布JSをそのまま使うため、TurboWarp Plus Editorでは確認画面なしに開きます。本体や既定フラグを変更しません。切戻しはサンプル・READMEリンク・Pages追加のrevertです。
