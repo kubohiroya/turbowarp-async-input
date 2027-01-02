@@ -2,6 +2,12 @@
 
 Notable changes to this project are recorded here. This project follows Semantic Versioning.
 
+## [0.16.3] - 2027-01-02
+
+### Added
+
+- Added 13 blocks for physical key presses and releases, chords, hold times and per-sprite or per-clone event delivery. The host supplies the key source. To roll back, remove the new blocks and pin `0.16.2`.
+
 ## [0.16.2] - 2027-01-02
 
 ### Added
