@@ -3,7 +3,7 @@
 // Description: Bind keyboard and current-sprite pointer input to Temporary Variables runtime variables.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.16.1
+// Version: 0.16.2
 // Package: @kubohiroya/turbowarp-async-input
 // Repository: https://github.com/kubohiroya/turbowarp-async-input
 
