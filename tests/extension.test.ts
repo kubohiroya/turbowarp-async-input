@@ -332,7 +332,15 @@ describe('Async Input extension', () => {
     windowEvents.emit('keydown', keyEvent({repeat: true}));
     windowEvents.emit('keydown', keyEvent({isComposing: true}));
     windowEvents.emit('keydown', keyEvent({target: {tagName: 'input'}}));
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      windowEvents.emit('keydown', keyEvent({[modifier]: true}));
+    }
+    for (const owner of [{tagName: 'textarea'}, {matches: (query: string) => query.includes('button')}]) {
+      windowEvents.emit('keydown', keyEvent({composedPath: () => [owner, {tagName: 'div'}]}));
+    }
     expect(setRuntimeVariable).not.toHaveBeenCalled();
+    windowEvents.emit('keydown', keyEvent({key: 'Process', keyCode: 229, target: {tagName: 'canvas'}}));
+    expect(setRuntimeVariable).toHaveBeenCalledTimes(1);
   });
 
   it('binds pointer input by current target ID for originals and clones', () => {
