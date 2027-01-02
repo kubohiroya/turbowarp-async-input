@@ -32,5 +32,16 @@ export interface StageKeys {
     reset(reason: StageKeyReset): void;
     dispose(): void;
 }
+export declare const supported: RegExp;
 /** Opt in once per VM. The existing key-candidate API remains a keydown-only source. */
 export declare function createStageKeys(source?: StageKeySource, clock?: () => number): StageKeys;
+interface StagePort {
+    keys?: StageKeys;
+    resume?: () => void;
+    listener?: (change: StageKeyChange) => void;
+}
+/** The standalone extension and the host composition bundle have separate module scopes. */
+export declare function stagePort(runtime: object): StagePort;
+/** Replace the display's input source without reviving held keys or leaking a previous subscription. */
+export declare function provideStageKeys(runtime: object, source: StageKeySource, clock?: () => number): () => void;
+export {};

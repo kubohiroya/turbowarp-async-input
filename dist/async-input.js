@@ -25,6 +25,337 @@ var extensionConfig = {
 	color3: "#185b54",
 	blockIconURI: `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect x=\"7\" y=\"13\" width=\"22\" height=\"18\" rx=\"4\" fill=\"#E6533C\"/><g fill=\"#fff\"><rect x=\"12\" y=\"18\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"20\" y=\"18\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"12\" y=\"25\" width=\"12\" height=\"3\" rx=\"1.5\"/></g><path d=\"M30 25l11 11-5 1 3 5-3 2-3-5-3 4z\" fill=\"#FFAB19\"/></svg>")}`
 };
+//#endregion
+//#region src/key-menus.ts
+var codes = [
+	...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (letter) => "Key" + letter),
+	...Array.from("0123456789", (n) => "Digit" + n),
+	...Array.from("0123456789", (n) => "Numpad" + n)
+];
+var special = [
+	"Space",
+	"Enter",
+	"NumpadEnter",
+	"ArrowLeft",
+	"ArrowRight",
+	"ArrowUp",
+	"ArrowDown",
+	"Backspace",
+	"Escape",
+	"ShiftLeft",
+	"ShiftRight"
+];
+var japanese = [
+	"スペース",
+	"エンター",
+	"テンキーのエンター",
+	"左矢印",
+	"右矢印",
+	"上矢印",
+	"下矢印",
+	"後退",
+	"エスケープ",
+	"左シフト",
+	"右シフト"
+];
+var english = [
+	"Space",
+	"Enter",
+	"Numpad Enter",
+	"Left arrow",
+	"Right arrow",
+	"Up arrow",
+	"Down arrow",
+	"Backspace",
+	"Escape",
+	"Left Shift",
+	"Right Shift"
+];
+function keyMenus(ja) {
+	const labels = [...codes.map((code) => code.startsWith("Key") ? code.slice(3) : (code.startsWith("Digit") ? ja ? "数字 " : "Digit " : ja ? "テンキー " : "Numpad ") + code.slice(-1)), ...ja ? japanese : english];
+	const items = [...codes, ...special].map((value, i) => ({
+		text: labels[i] + " (" + value + ")",
+		value
+	}));
+	return {
+		keys: {
+			acceptReporters: true,
+			items
+		},
+		fixedKeys: {
+			acceptReporters: false,
+			items
+		},
+		edges: {
+			acceptReporters: false,
+			items: [{
+				text: ja ? "押した" : "pressed",
+				value: "down"
+			}, {
+				text: ja ? "離した" : "released",
+				value: "up"
+			}]
+		},
+		events: {
+			acceptReporters: true,
+			items: "eventMenu"
+		},
+		results: {
+			acceptReporters: false,
+			items: [
+				"accepted",
+				"full",
+				"unavailable"
+			].map((value, i) => ({
+				value,
+				text: ja ? [
+					"受理",
+					"満杯",
+					"利用不可"
+				][i] : value
+			}))
+		}
+	};
+}
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-runtime-adapter@0.8.0/node_modules/@kubohiroya/turbowarp-runtime-adapter/dist/extension.js
+var isJapanese = ({ translate }) => /^ja(?:-|$)/i.test(translate?.language ?? "");
+/** The opcode that a block has in a project, also in a bundle that renames it. */
+var projectOpcode = ({ extensions }, id, opcode) => extensions.projectOpcode?.(opcode) ?? `${id}_${opcode}`;
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-runtime-adapter@0.8.0/node_modules/@kubohiroya/turbowarp-runtime-adapter/dist/ports.js
+/**
+* How an extension uses the symbols of Named Values and the functions of Named Functions. Those two decide who may use
+* what; nothing here repeats their rules. Ports are looked up at each use, so the order of loading does not matter.
+*/
+var SYMBOLS_PORT = Symbol.for("@kubohiroya/turbowarp-named-values/symbols/v1");
+/** Undefined without Named Values. */
+var symbolsOf = (runtime) => runtime && Reflect.get(runtime, SYMBOLS_PORT);
+/** The events that the sprite in the editor can use, for a dynamic menu. Never empty, as ScratchBlocks needs an item. */
+function eventMenu(scratch) {
+	const { vm } = scratch;
+	const runtime = vm?.runtime;
+	const target = vm?.editingTarget ?? runtime?.getEditingTarget?.();
+	const items = target && symbolsOf(runtime)?.menuItems?.(target.id, "event");
+	return items?.length ? items : [{
+		text: isJapanese(scratch) ? "イベントなし" : "(no events)",
+		value: ""
+	}];
+}
+/**
+* Registers the menus of events once with each Named Values that turns up. Call the returned function whenever the
+* blocks may be shown; it gives the port. The editor then offers to make an event from those menus.
+*/
+function eventMenus(menus, onProvider) {
+	let known;
+	return (runtime) => {
+		const port = symbolsOf(runtime);
+		if (port !== known) {
+			known = port;
+			onProvider?.(port);
+			for (const menu of menus) port?.registerMenu?.({
+				...menu,
+				use: "event"
+			});
+		}
+		return port;
+	};
+}
+//#endregion
+//#region src/stage-keys.ts
+var supported = /^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Enter|NumpadEnter|Arrow(?:Left|Right|Up|Down)|Backspace|Escape|Shift(?:Left|Right))$/;
+var slot = Symbol.for("@kubohiroya/turbowarp-async-input/stage-keys/v1");
+/** The standalone extension and the host composition bundle have separate module scopes. */
+function stagePort(runtime) {
+	let port = Reflect.get(runtime, slot);
+	if (!port) {
+		port = {};
+		Object.defineProperty(runtime, slot, {
+			value: port,
+			configurable: true
+		});
+	}
+	return port;
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.154.0/helpers/esm/typeof.js
+function _typeof(o) {
+	"@babel/helpers - typeof";
+	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
+		return typeof o;
+	} : function(o) {
+		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+	}, _typeof(o);
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.154.0/helpers/esm/toPrimitive.js
+function toPrimitive(t, r) {
+	if ("object" != _typeof(t) || !t) return t;
+	var e = t[Symbol.toPrimitive];
+	if (void 0 !== e) {
+		var i = e.call(t, r || "default");
+		if ("object" != _typeof(i)) return i;
+		throw new TypeError("@@toPrimitive must return a primitive value.");
+	}
+	return ("string" === r ? String : Number)(t);
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.154.0/helpers/esm/toPropertyKey.js
+function toPropertyKey(t) {
+	var i = toPrimitive(t, "string");
+	return "symbol" == _typeof(i) ? i : i + "";
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.154.0/helpers/esm/defineProperty.js
+function _defineProperty(e, r, t) {
+	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
+		value: t,
+		enumerable: !0,
+		configurable: !0,
+		writable: !0
+	}) : e[r] = t, e;
+}
+//#endregion
+//#region src/key-blocks.ts
+var events = Symbol.for("@kubohiroya/turbowarp-events/events/v1");
+var PhysicalKeyBlocks = class {
+	resumeKeys() {
+		this.port.resume?.();
+	}
+	constructor(enabled) {
+		_defineProperty(this, "host", Scratch.vm.runtime);
+		_defineProperty(this, "port", stagePort(this.host));
+		_defineProperty(this, "opcode", projectOpcode(Scratch, extensionConfig.id, "whenKey"));
+		_defineProperty(this, "registerEventMenu", eventMenus([{
+			opcode: projectOpcode(Scratch, extensionConfig.id, "menu_events"),
+			field: "events"
+		}]));
+		_defineProperty(this, "inputs", /* @__PURE__ */ new WeakMap());
+		_defineProperty(this, "reasons", /* @__PURE__ */ new WeakMap());
+		_defineProperty(this, "receipts", /* @__PURE__ */ new WeakMap());
+		_defineProperty(this, "bindings", /* @__PURE__ */ new Map());
+		_defineProperty(this, "dispatchKey", (change) => {
+			const { type, code } = change;
+			for (const thread of this.host.startHats(this.opcode, {
+				CODE: code,
+				EDGE: type
+			}) ?? []) if (thread && typeof thread === "object") this.inputs.set(thread, change);
+			const owners = this.bindings.get(type + code);
+			if (!owners) return;
+			for (const [target, binding] of [...owners]) {
+				if (owners.get(target) !== binding) continue;
+				try {
+					this.receipts.set(target, binding.port.tryEmit(binding.source, { ...change }));
+				} catch {
+					this.receipts.set(target, {
+						accepted: 0,
+						full: 0,
+						unavailable: 1
+					});
+				}
+			}
+		});
+		if (enabled) this.port.listener = this.dispatchKey;
+	}
+	clearAssignments(target) {
+		for (const [key, owners] of this.bindings) {
+			for (const [owner, binding] of owners) if (!target || target === owner) {
+				owners.delete(owner);
+				binding.release();
+			}
+			if (!owners.size) this.bindings.delete(key);
+		}
+		if (target) this.receipts.delete(target);
+	}
+	resetKeys(dispose = false) {
+		this.clearAssignments();
+		this.inputs = /* @__PURE__ */ new WeakMap();
+		this.reasons = /* @__PURE__ */ new WeakMap();
+		this.receipts = /* @__PURE__ */ new WeakMap();
+		if (this.port.listener !== this.dispatchKey) return;
+		this.port.keys?.reset("stop");
+		if (dispose) {
+			this.port.keys?.dispose();
+			delete this.port.keys;
+		}
+	}
+	reason({ thread }, code = "") {
+		if (thread) this.reasons.set(thread, code);
+	}
+	keys(util, ...codes) {
+		const keys = this.port.keys;
+		if (!keys?.available()) return this.reason(util, "UNAVAILABLE");
+		if (!codes.every((code) => supported.test(code))) return this.reason(util, "UNKNOWN_CODE");
+		this.reason(util);
+		return keys;
+	}
+	keyAvailable() {
+		return this.port.keys?.available() ?? false;
+	}
+	keyAccepted(_, util) {
+		return this.keys(util)?.acceptsInput() ?? false;
+	}
+	keyDown({ CODE }, util) {
+		return this.keys(util, String(CODE))?.isDown(String(CODE)) ?? false;
+	}
+	keyChord({ CODE, SECOND }, util) {
+		const pair = [String(CODE), String(SECOND)];
+		return this.keys(util, ...pair)?.allDown(pair) ?? false;
+	}
+	keySeconds({ CODE }, util) {
+		return (this.keys(util, String(CODE))?.heldMs(String(CODE)) ?? 0) / 1e3;
+	}
+	keyReason(_, { thread }) {
+		return thread ? this.reasons.get(thread) ?? "" : "";
+	}
+	inputCode(_, { thread }) {
+		return thread && this.inputs.get(thread)?.code || "";
+	}
+	inputSeconds(_, { thread }) {
+		return thread ? (this.inputs.get(thread)?.heldMs ?? 0) / 1e3 : 0;
+	}
+	inputShift(_, { thread }) {
+		return thread && this.inputs.get(thread)?.shift || false;
+	}
+	keyDelivery({ RESULT }, { target }) {
+		if (RESULT !== "accepted" && RESULT !== "full" && RESULT !== "unavailable") return 0;
+		return this.receipts.get(target)?.[RESULT] ?? 0;
+	}
+	eventMenu() {
+		this.registerEventMenu(this.host);
+		return eventMenu(Scratch);
+	}
+	assignKey({ CODE, EDGE, EVENT }, util) {
+		if (!this.keys(util, String(CODE))) return;
+		if (EDGE !== "down" && EDGE !== "up") return this.reason(util, "UNKNOWN_EDGE");
+		const { target } = util;
+		const service = Reflect.get(this.host, events);
+		const port = service?.version === 1 && service.forTarget?.(target);
+		if (!port?.bind || !port.tryEmit) return this.reason(util, "UNAVAILABLE");
+		const source = {};
+		const result = port.bind(source, EVENT);
+		if (!result.ok) return this.reason(util, result.code);
+		const key = EDGE + String(CODE);
+		const owners = this.bindings.get(key) ?? /* @__PURE__ */ new Map();
+		owners.get(target)?.release();
+		owners.set(target, {
+			source,
+			port,
+			release: result.value
+		});
+		this.bindings.set(key, owners);
+	}
+	unassignKey({ CODE, EDGE }, util) {
+		if (!supported.test(String(CODE))) return this.reason(util, "UNKNOWN_CODE");
+		if (EDGE !== "down" && EDGE !== "up") return this.reason(util, "UNKNOWN_EDGE");
+		const key = EDGE + String(CODE);
+		const owners = this.bindings.get(key);
+		owners?.get(util.target)?.release();
+		owners?.delete(util.target);
+		if (!owners?.size) this.bindings.delete(key);
+		this.reason(util);
+	}
+};
 var block_definitions_default = {
 	extensionName: "Async Input",
 	blocks: [
@@ -186,6 +517,158 @@ var block_definitions_default = {
 			"description": "Removes every key, pointer, and accumulated pose binding owned by the current target.",
 			"featureFlag": "asyncInput",
 			"arguments": {}
+		},
+		{
+			"opcode": "keyAvailable",
+			"blockType": "BOOLEAN",
+			"text": "physical keys available?",
+			"ja": "物理キー入力に対応している",
+			"arguments": {}
+		},
+		{
+			"opcode": "keyAccepted",
+			"blockType": "BOOLEAN",
+			"text": "stage accepts keys now?",
+			"ja": "今ステージでキー操作を受け付ける",
+			"arguments": {}
+		},
+		{
+			"opcode": "keyDown",
+			"blockType": "BOOLEAN",
+			"text": "physical key [CODE] pressed?",
+			"ja": "物理キー [CODE] が押されている",
+			"arguments": { "CODE": {
+				"type": "STRING",
+				"menu": "keys",
+				"defaultValue": "Space"
+			} }
+		},
+		{
+			"opcode": "keyChord",
+			"blockType": "BOOLEAN",
+			"text": "physical keys [CODE] and [SECOND] pressed?",
+			"ja": "物理キー [CODE] と [SECOND] が両方押されている",
+			"arguments": {
+				"CODE": {
+					"type": "STRING",
+					"menu": "keys",
+					"defaultValue": "ShiftLeft"
+				},
+				"SECOND": {
+					"type": "STRING",
+					"menu": "keys",
+					"defaultValue": "KeyA"
+				}
+			}
+		},
+		{
+			"opcode": "keySeconds",
+			"blockType": "REPORTER",
+			"text": "seconds holding physical key [CODE]",
+			"ja": "物理キー [CODE] を押し続けている秒数",
+			"arguments": { "CODE": {
+				"type": "STRING",
+				"menu": "keys",
+				"defaultValue": "Space"
+			} }
+		},
+		{
+			"opcode": "whenKey",
+			"blockType": "EVENT",
+			"text": "when physical key [CODE] is [EDGE]",
+			"ja": "物理キー [CODE] を [EDGE] とき",
+			"arguments": {
+				"CODE": {
+					"type": "STRING",
+					"menu": "fixedKeys",
+					"defaultValue": "Space"
+				},
+				"EDGE": {
+					"type": "STRING",
+					"menu": "edges",
+					"defaultValue": "down"
+				}
+			}
+		},
+		{
+			"opcode": "inputCode",
+			"blockType": "REPORTER",
+			"text": "this input key code",
+			"ja": "この入力のキーコード",
+			"arguments": {}
+		},
+		{
+			"opcode": "inputSeconds",
+			"blockType": "REPORTER",
+			"text": "seconds held for this input",
+			"ja": "この入力で押していた秒数",
+			"arguments": {}
+		},
+		{
+			"opcode": "inputShift",
+			"blockType": "BOOLEAN",
+			"text": "Shift pressed for this input?",
+			"ja": "この入力で Shift が押されていた",
+			"arguments": {}
+		},
+		{
+			"opcode": "assignKey",
+			"blockType": "COMMAND",
+			"text": "on physical key [CODE] [EDGE] send event [EVENT]",
+			"ja": "物理キー [CODE] を [EDGE] ときイベント [EVENT] を送る",
+			"arguments": {
+				"CODE": {
+					"type": "STRING",
+					"menu": "keys",
+					"defaultValue": "Space"
+				},
+				"EDGE": {
+					"type": "STRING",
+					"menu": "edges",
+					"defaultValue": "down"
+				},
+				"EVENT": {
+					"type": "STRING",
+					"menu": "events",
+					"defaultValue": ""
+				}
+			}
+		},
+		{
+			"opcode": "unassignKey",
+			"blockType": "COMMAND",
+			"text": "clear physical key [CODE] [EDGE] assignment",
+			"ja": "物理キー [CODE] を [EDGE] ときの割り当てを解除する",
+			"arguments": {
+				"CODE": {
+					"type": "STRING",
+					"menu": "keys",
+					"defaultValue": "Space"
+				},
+				"EDGE": {
+					"type": "STRING",
+					"menu": "edges",
+					"defaultValue": "down"
+				}
+			}
+		},
+		{
+			"opcode": "keyReason",
+			"blockType": "REPORTER",
+			"text": "last physical key error",
+			"ja": "直前の物理キー操作の理由",
+			"arguments": {}
+		},
+		{
+			"opcode": "keyDelivery",
+			"blockType": "REPORTER",
+			"text": "last key event [RESULT] count",
+			"ja": "直前のキーイベントの [RESULT] 件数",
+			"arguments": { "RESULT": {
+				"type": "STRING",
+				"menu": "results",
+				"defaultValue": "full"
+			} }
 		}
 	]
 };
@@ -210,44 +693,6 @@ function writeRuntimeVariable(extension, name, value) {
 		VAR: name,
 		STRING: value
 	});
-}
-//#endregion
-//#region \0@oxc-project+runtime@0.154.0/helpers/esm/typeof.js
-function _typeof(o) {
-	"@babel/helpers - typeof";
-	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
-		return typeof o;
-	} : function(o) {
-		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
-	}, _typeof(o);
-}
-//#endregion
-//#region \0@oxc-project+runtime@0.154.0/helpers/esm/toPrimitive.js
-function toPrimitive(t, r) {
-	if ("object" != _typeof(t) || !t) return t;
-	var e = t[Symbol.toPrimitive];
-	if (void 0 !== e) {
-		var i = e.call(t, r || "default");
-		if ("object" != _typeof(i)) return i;
-		throw new TypeError("@@toPrimitive must return a primitive value.");
-	}
-	return ("string" === r ? String : Number)(t);
-}
-//#endregion
-//#region \0@oxc-project+runtime@0.154.0/helpers/esm/toPropertyKey.js
-function toPropertyKey(t) {
-	var i = toPrimitive(t, "string");
-	return "symbol" == _typeof(i) ? i : i + "";
-}
-//#endregion
-//#region \0@oxc-project+runtime@0.154.0/helpers/esm/defineProperty.js
-function _defineProperty(e, r, t) {
-	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
-		value: t,
-		enumerable: !0,
-		configurable: !0,
-		writable: !0
-	}) : e[r] = t, e;
 }
 //#endregion
 //#region src/extension.ts
@@ -331,8 +776,9 @@ function isAccumulatedPoseChangedEventV1(payload) {
 	const event = payload;
 	return event.version === 1 && typeof event.poseName === "string" && typeof event.previousPoseName === "string" && event.poseName !== event.previousPoseName && typeof event.score === "number" && Number.isFinite(event.score) && typeof event.reason === "string" && POSE_CHANGE_REASONS.has(event.reason) && typeof event.timestamp === "number" && Number.isFinite(event.timestamp);
 }
-var AsyncInputExtension = class {
+var AsyncInputExtension = class extends PhysicalKeyBlocks {
 	constructor(featureFlags = FEATURE_FLAGS) {
+		super(featureFlags.asyncInput);
 		_defineProperty(this, "featureFlags", void 0);
 		_defineProperty(this, "runtime", Scratch.vm.runtime);
 		_defineProperty(this, "keyBindings", /* @__PURE__ */ new Map());
@@ -368,20 +814,34 @@ var AsyncInputExtension = class {
 			for (const binding of bindings) if (!this.writeFromBackgroundEvent(binding)) break;
 		});
 		_defineProperty(this, "handleProjectBoundary", () => {
+			this.resetKeys();
 			this.stopAllBindings();
 		});
 		_defineProperty(this, "handleTargetRemoved", (target) => {
-			if (target) this.removeAllBindingsForTarget(target.id);
+			if (target) {
+				this.clearAssignments(target);
+				this.removeAllBindingsForTarget(target.id);
+			}
+		});
+		_defineProperty(this, "handleLoaded", () => {
+			this.disposed = false;
+			this.registerRuntimeListeners();
+			this.handleProjectBoundary();
+			this.resumeKeys();
 		});
 		_defineProperty(this, "handleRuntimeDisposed", () => {
 			this.disposed = true;
+			this.resetKeys(true);
 			this.stopAllBindings();
 			this.unregisterRuntimeListeners();
 		});
 		this.featureFlags = featureFlags;
+		this.runtime.on("PROJECT_LOADED", this.handleLoaded);
 		this.registerRuntimeListeners();
 	}
 	getInfo() {
+		const ja = /^ja(?:-|$)/i.test(Scratch.translate.language ?? "");
+		if (this.featureFlags.asyncInput) this.registerEventMenu(this.runtime);
 		return {
 			id: EXTENSION_ID,
 			name: Scratch.translate(block_definitions_default.extensionName),
@@ -390,11 +850,24 @@ var AsyncInputExtension = class {
 			color1: extensionConfig.color1,
 			color2: extensionConfig.color2,
 			color3: extensionConfig.color3,
+			menus: this.featureFlags.asyncInput ? keyMenus(ja) : {},
 			blocks: [...blockDefinitions, ...internalBlockDefinitions].filter((block) => this.featureFlags.asyncInput && (!block.featureFlag || this.featureFlags[block.featureFlag])).map((block) => ({
 				opcode: block.opcode,
 				blockType: Scratch.BlockType[block.blockType],
-				text: Scratch.translate(block.text),
+				text: ja && block.ja ? block.ja : Scratch.translate(block.text),
+				...block.blockType === "EVENT" && {
+					isEdgeActivated: false,
+					shouldRestartExistingThreads: false
+				},
+				...[
+					"inputCode",
+					"inputSeconds",
+					"inputShift",
+					"keyReason",
+					"keyDelivery"
+				].includes(block.opcode) && { disableMonitor: true },
 				arguments: Object.fromEntries(Object.entries(block.arguments).map(([name, argument]) => [name, {
+					...argument,
 					type: Scratch.ArgumentType[argument.type],
 					defaultValue: argument.defaultValue
 				}]))
@@ -515,6 +988,7 @@ var AsyncInputExtension = class {
 	stopAllInputListeners(_args, util) {
 		this.requireActiveRuntime();
 		const owner = this.requireTarget(util);
+		this.clearAssignments(owner);
 		this.removeAllBindingsForTarget(owner.id);
 	}
 	requireActiveRuntime() {

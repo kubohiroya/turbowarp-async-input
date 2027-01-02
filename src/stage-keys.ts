@@ -38,10 +38,14 @@ export interface StageKeys {
   dispose(): void;
 }
 
-const supported = /^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Enter|NumpadEnter|Arrow(?:Left|Right|Up|Down)|Backspace|Escape|Shift(?:Left|Right))$/;
+export const supported = /^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Enter|NumpadEnter|Arrow(?:Left|Right|Up|Down)|Backspace|Escape|Shift(?:Left|Right))$/;
 
 /** Opt in once per VM. The existing key-candidate API remains a keydown-only source. */
 export function createStageKeys(source?: StageKeySource, clock: () => number = () => performance.now()): StageKeys {
+  return trackStageKeys(source, clock);
+}
+
+function trackStageKeys(source: StageKeySource | undefined, clock: () => number, changed?: (event: StageKeyChange) => void): StageKeys {
   const pressed = new Map<string, number>();
   const listeners = new Set<(event: StageKeyChange) => void>();
   let disposed = false;
@@ -52,7 +56,7 @@ export function createStageKeys(source?: StageKeySource, clock: () => number = (
     if (disposed) return;
     if (!acceptsInput() || input.isComposing) return reset('editing');
     const {type, code} = input;
-    if (!supported.test(code)) return;
+    if (typeof code !== 'string' || !supported.test(code)) return;
     const start = pressed.get(code);
     let heldMs = 0;
     if (type === 'down') {
@@ -64,6 +68,7 @@ export function createStageKeys(source?: StageKeySource, clock: () => number = (
       heldMs = Math.max(0, clock() - start);
     }
     const change = Object.freeze({type, code, shift: !!input.shiftKey, heldMs});
+    changed?.(change);
     for (const listener of [...listeners]) {
       if (listeners.has(listener)) listener(change);
     }
@@ -72,9 +77,10 @@ export function createStageKeys(source?: StageKeySource, clock: () => number = (
   return {
     available,
     acceptsInput,
-    isDown: code => pressed.has(code),
-    allDown: codes => codes.length > 0 && codes.every(code => pressed.has(code)),
+    isDown: code => acceptsInput() && pressed.has(code),
+    allDown: codes => acceptsInput() && codes.length > 0 && new Set(codes).size === codes.length && codes.every(code => pressed.has(code)),
     heldMs(code) {
+      if (!acceptsInput()) return 0;
       const start = pressed.get(code);
       return start === undefined ? 0 : Math.max(0, clock() - start);
     },
@@ -94,5 +100,40 @@ export function createStageKeys(source?: StageKeySource, clock: () => number = (
       listeners.clear();
       remove?.();
     }
+  };
+}
+
+const slot = Symbol.for('@kubohiroya/turbowarp-async-input/stage-keys/v1');
+interface StagePort {
+  keys?: StageKeys;
+  resume?: () => void;
+  listener?: (change: StageKeyChange) => void;
+}
+
+/** The standalone extension and the host composition bundle have separate module scopes. */
+export function stagePort(runtime: object): StagePort {
+  let port = Reflect.get(runtime, slot);
+  if (!port) {
+    port = {};
+    Object.defineProperty(runtime, slot, {value: port, configurable: true});
+  }
+  return port;
+}
+
+/** Replace the display's input source without reviving held keys or leaking a previous subscription. */
+export function provideStageKeys(runtime: object, source: StageKeySource, clock = () => performance.now()): () => void {
+  const port = stagePort(runtime);
+  port.keys?.dispose();
+  delete port.keys;
+  const resume = () => {
+    port.keys ??= trackStageKeys(source, clock, event => port.listener?.(event));
+  };
+  port.resume = resume;
+  resume();
+  return () => {
+    if (port.resume !== resume) return;
+    delete port.resume;
+    port.keys?.dispose();
+    delete port.keys;
   };
 }

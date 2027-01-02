@@ -112,6 +112,116 @@
       "description": "Removes every key, pointer, and accumulated pose binding owned by the current target.",
       "featureFlag": "asyncInput",
       "arguments": {}
+    },
+    {
+      "opcode": "keyAvailable",
+      "blockType": "BOOLEAN",
+      "text": "physical keys available?",
+      "ja": "物理キー入力に対応している",
+      "arguments": {}
+    },
+    {
+      "opcode": "keyAccepted",
+      "blockType": "BOOLEAN",
+      "text": "stage accepts keys now?",
+      "ja": "今ステージでキー操作を受け付ける",
+      "arguments": {}
+    },
+    {
+      "opcode": "keyDown",
+      "blockType": "BOOLEAN",
+      "text": "physical key [CODE] pressed?",
+      "ja": "物理キー [CODE] が押されている",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "keys", "defaultValue": "Space"}
+      }
+    },
+    {
+      "opcode": "keyChord",
+      "blockType": "BOOLEAN",
+      "text": "physical keys [CODE] and [SECOND] pressed?",
+      "ja": "物理キー [CODE] と [SECOND] が両方押されている",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "keys", "defaultValue": "ShiftLeft"},
+        "SECOND": {"type": "STRING", "menu": "keys", "defaultValue": "KeyA"}
+      }
+    },
+    {
+      "opcode": "keySeconds",
+      "blockType": "REPORTER",
+      "text": "seconds holding physical key [CODE]",
+      "ja": "物理キー [CODE] を押し続けている秒数",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "keys", "defaultValue": "Space"}
+      }
+    },
+    {
+      "opcode": "whenKey",
+      "blockType": "EVENT",
+      "text": "when physical key [CODE] is [EDGE]",
+      "ja": "物理キー [CODE] を [EDGE] とき",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "fixedKeys", "defaultValue": "Space"},
+        "EDGE": {"type": "STRING", "menu": "edges", "defaultValue": "down"}
+      }
+    },
+    {
+      "opcode": "inputCode",
+      "blockType": "REPORTER",
+      "text": "this input key code",
+      "ja": "この入力のキーコード",
+      "arguments": {}
+    },
+    {
+      "opcode": "inputSeconds",
+      "blockType": "REPORTER",
+      "text": "seconds held for this input",
+      "ja": "この入力で押していた秒数",
+      "arguments": {}
+    },
+    {
+      "opcode": "inputShift",
+      "blockType": "BOOLEAN",
+      "text": "Shift pressed for this input?",
+      "ja": "この入力で Shift が押されていた",
+      "arguments": {}
+    },
+    {
+      "opcode": "assignKey",
+      "blockType": "COMMAND",
+      "text": "on physical key [CODE] [EDGE] send event [EVENT]",
+      "ja": "物理キー [CODE] を [EDGE] ときイベント [EVENT] を送る",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "keys", "defaultValue": "Space"},
+        "EDGE": {"type": "STRING", "menu": "edges", "defaultValue": "down"},
+        "EVENT": {"type": "STRING", "menu": "events", "defaultValue": ""}
+      }
+    },
+    {
+      "opcode": "unassignKey",
+      "blockType": "COMMAND",
+      "text": "clear physical key [CODE] [EDGE] assignment",
+      "ja": "物理キー [CODE] を [EDGE] ときの割り当てを解除する",
+      "arguments": {
+        "CODE": {"type": "STRING", "menu": "keys", "defaultValue": "Space"},
+        "EDGE": {"type": "STRING", "menu": "edges", "defaultValue": "down"}
+      }
+    },
+    {
+      "opcode": "keyReason",
+      "blockType": "REPORTER",
+      "text": "last physical key error",
+      "ja": "直前の物理キー操作の理由",
+      "arguments": {}
+    },
+    {
+      "opcode": "keyDelivery",
+      "blockType": "REPORTER",
+      "text": "last key event [RESULT] count",
+      "ja": "直前のキーイベントの [RESULT] 件数",
+      "arguments": {
+        "RESULT": {"type": "STRING", "menu": "results", "defaultValue": "full"}
+      }
     }
   ]
 }
