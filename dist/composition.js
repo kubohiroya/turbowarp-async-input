@@ -1,3 +1,66 @@
+//#region src/stage-keys.ts
+var supported = /^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Enter|NumpadEnter|Arrow(?:Left|Right|Up|Down)|Backspace|Escape|Shift(?:Left|Right))$/;
+/** Opt in once per VM. The existing key-candidate API remains a keydown-only source. */
+function createStageKeys(source, clock = () => performance.now()) {
+	const pressed = /* @__PURE__ */ new Map();
+	const listeners = /* @__PURE__ */ new Set();
+	let disposed = false;
+	const available = () => !disposed && !!source;
+	const acceptsInput = () => !disposed && !!source?.acceptsInput();
+	const reset = (_reason) => pressed.clear();
+	const remove = source?.subscribeStageKeys((input) => {
+		if (disposed) return;
+		if (!acceptsInput() || input.isComposing) return reset("editing");
+		const { type, code } = input;
+		if (!supported.test(code)) return;
+		const start = pressed.get(code);
+		let heldMs = 0;
+		if (type === "down") {
+			if (start !== void 0 || input.repeat || input.ctrlKey || input.metaKey || input.altKey) return;
+			pressed.set(code, clock());
+		} else {
+			if (type !== "up" || start === void 0) return;
+			pressed.delete(code);
+			heldMs = Math.max(0, clock() - start);
+		}
+		const change = Object.freeze({
+			type,
+			code,
+			shift: !!input.shiftKey,
+			heldMs
+		});
+		for (const listener of [...listeners]) if (listeners.has(listener)) listener(change);
+	}, reset);
+	return {
+		available,
+		acceptsInput,
+		isDown: (code) => pressed.has(code),
+		allDown: (codes) => codes.length > 0 && codes.every((code) => pressed.has(code)),
+		heldMs(code) {
+			const start = pressed.get(code);
+			return start === void 0 ? 0 : Math.max(0, clock() - start);
+		},
+		onKey(code, type, fn) {
+			if (disposed || !source || !supported.test(code)) return () => {};
+			const listener = (event) => {
+				if (event.type === type && event.code === code) fn(event);
+			};
+			listeners.add(listener);
+			return () => {
+				listeners.delete(listener);
+			};
+		},
+		reset,
+		dispose() {
+			if (disposed) return;
+			disposed = true;
+			reset("detached");
+			listeners.clear();
+			remove?.();
+		}
+	};
+}
+//#endregion
 //#region src/composition.ts
 var POSE_CHANGE_REASONS = /* @__PURE__ */ new Set([
 	"prediction",
@@ -306,4 +369,4 @@ function createAsyncInputComposition(options) {
 	});
 }
 //#endregion
-export { createAsyncInputComposition };
+export { createAsyncInputComposition, createStageKeys };

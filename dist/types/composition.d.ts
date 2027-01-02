@@ -98,3 +98,4 @@ export interface AsyncInputCompositionOptions {
     readonly nfcSource?: NfcCandidateSource;
 }
 export declare function createAsyncInputComposition(options: AsyncInputCompositionOptions): AsyncInputComposition;
+export { createStageKeys, type StageKeys, type StageKeySource, type StageKeySample, type StageKeyChange, type StageKeyReset } from './stage-keys.js';

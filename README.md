@@ -184,6 +184,12 @@ The extension uses one window `keydown` listener, one renderer-canvas `pointerdo
 one TurboWarp TM runtime-event listener regardless of the number of bindings. Target deletion removes
 that target's bindings. Green flag, project stop, and runtime disposal remove all bindings.
 
+### Physical key state for hosts
+
+Import `createStageKeys` from `@kubohiroya/turbowarp-async-input/composition`. Create one instance per VM with `createStageKeys(source, clock)`. The optional clock returns monotonic milliseconds. The host supplies `acceptsInput()` and `subscribeStageKeys(sample, reset)`, returning an unsubscribe function. Forward the physical code and modifier flags only for stage input. Reset on blur, hidden documents, editing or composition, detach, stop and project changes. The existing `keySource` and `waitForKeyCandidate` still observe keydown only.
+
+`available()` reports an attached source. `acceptsInput()` reports current permission. Read `isDown('KeyA')`, `allDown(['ShiftLeft', 'KeyA'])` or `heldMs('KeyA')`. Subscribe with `onKey('KeyA', 'up', fn)` to get the release duration. Reset clears held keys silently. Unsubscribe each listener and call `dispose()` when the VM detaches.
+
 ## Keyboard input
 
 Key IDs use `KeyboardEvent.code`, for example `KeyA`, `Digit1`, `ArrowLeft`, `Space`, or `Enter`. Multiple targets may listen for the same key without replacing each other. Re-registering the same key from the same target replaces only that target's binding.
