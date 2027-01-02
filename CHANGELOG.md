@@ -2,6 +2,12 @@
 
 Notable changes to this project are recorded here. This project follows Semantic Versioning.
 
+## [0.16.2] - 2027-01-02
+
+### Added
+
+- The composition API now exposes `createStageKeys` for a host-provided physical key source. It tracks key presses, releases and hold times. UI controls and editing shortcuts no longer trigger registered stage input. To roll back, pin `@kubohiroya/turbowarp-async-input@0.16.1`.
+
 ## [0.16.1] - 2026-12-30
 
 ### Added
