@@ -2,12 +2,39 @@
   "schemaVersion": 1,
   "productName": "TurboWarp-Async-Input",
   "packageType": "extension-composition",
-  "licensePolicy": "mpl-2.0",
-  "packageManager": "pnpm",
-  "homepage": "pages",
-  "node": {
-    "minimum": "24"
+  "author": {
+    "name": "Hiroya Kubo",
+    "email": "hiroya@cuc.ac.jp",
+    "url": "https://github.com/kubohiroya"
   },
+  "repository": "kubohiroya/turbowarp-async-input",
+  "licensePolicy": "mpl-2.0",
+  "canonicalReadme": "README.md",
+  "localizedReadmes": {
+    "ja": "README.ja.md"
+  },
+  "readme": {
+    "headings": {
+      "What it does": false,
+      "Requirements and safety": false,
+      "Block reference": "Blocks"
+    }
+  },
+  "packageManager": "pnpm@12.31.0",
+  "node": {
+    "minimum": "24",
+    "range": "^22.18.0 || >=24"
+  },
+  "requiredFiles": [
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "migrationChecklist": [
+    "Keep the extension ID and the block opcodes that saved projects use.",
+    "Run pnpm run check before publishing generated artifacts."
+  ],
+  "homepage": "pages",
   "extension": {
     "id": "kubohiroyaasyncinput",
     "standaloneBundle": "dist/async-input.js",
