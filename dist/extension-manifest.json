@@ -3,6 +3,106 @@
   "id": "kubohiroyaasyncinput",
   "blocks": [
     {
+      "opcode": "assignKey",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "keys"
+        },
+        {
+          "id": "EDGE",
+          "type": "STRING",
+          "menu": "edges"
+        },
+        {
+          "id": "EVENT",
+          "type": "STRING",
+          "menu": "events"
+        }
+      ]
+    },
+    {
+      "opcode": "inputCode",
+      "blockType": "REPORTER",
+      "arguments": []
+    },
+    {
+      "opcode": "inputSeconds",
+      "blockType": "REPORTER",
+      "arguments": []
+    },
+    {
+      "opcode": "inputShift",
+      "blockType": "BOOLEAN",
+      "arguments": []
+    },
+    {
+      "opcode": "keyAccepted",
+      "blockType": "BOOLEAN",
+      "arguments": []
+    },
+    {
+      "opcode": "keyAvailable",
+      "blockType": "BOOLEAN",
+      "arguments": []
+    },
+    {
+      "opcode": "keyChord",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "keys"
+        },
+        {
+          "id": "SECOND",
+          "type": "STRING",
+          "menu": "keys"
+        }
+      ]
+    },
+    {
+      "opcode": "keyDelivery",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "RESULT",
+          "type": "STRING",
+          "menu": "results"
+        }
+      ]
+    },
+    {
+      "opcode": "keyDown",
+      "blockType": "BOOLEAN",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "keys"
+        }
+      ]
+    },
+    {
+      "opcode": "keyReason",
+      "blockType": "REPORTER",
+      "arguments": []
+    },
+    {
+      "opcode": "keySeconds",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "keys"
+        }
+      ]
+    },
+    {
       "opcode": "listenForKey",
       "blockType": "COMMAND",
       "arguments": [
@@ -131,7 +231,60 @@
       "opcode": "stopListeningForTouch",
       "blockType": "COMMAND",
       "arguments": []
+    },
+    {
+      "opcode": "unassignKey",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "keys"
+        },
+        {
+          "id": "EDGE",
+          "type": "STRING",
+          "menu": "edges"
+        }
+      ]
+    },
+    {
+      "opcode": "whenKey",
+      "blockType": "EVENT",
+      "arguments": [
+        {
+          "id": "CODE",
+          "type": "STRING",
+          "menu": "fixedKeys"
+        },
+        {
+          "id": "EDGE",
+          "type": "STRING",
+          "menu": "edges"
+        }
+      ]
     }
   ],
-  "menus": []
+  "menus": [
+    {
+      "id": "edges",
+      "acceptReporters": false
+    },
+    {
+      "id": "events",
+      "acceptReporters": true
+    },
+    {
+      "id": "fixedKeys",
+      "acceptReporters": false
+    },
+    {
+      "id": "keys",
+      "acceptReporters": true
+    },
+    {
+      "id": "results",
+      "acceptReporters": false
+    }
+  ]
 }

@@ -1,3 +1,5 @@
+import {keyMenus} from './key-menus.js';
+import {PhysicalKeyBlocks} from './key-blocks.js';
 import {extensionConfig} from './config.js';
 import definitions from './block-definitions.json' with {type: 'json'};
 import {FEATURE_FLAGS} from '../config/feature-flags.js';
@@ -45,11 +47,13 @@ interface AccumulatedPoseChangedEventV1 {
 }
 
 interface DefinitionArgument {
+  menu?: string;
   type: keyof typeof Scratch.ArgumentType;
   defaultValue: unknown;
 }
 
 interface DefinitionBlock {
+  ja?: string;
   opcode: string;
   blockType: keyof typeof Scratch.BlockType;
   text: string;
@@ -140,7 +144,7 @@ function isAccumulatedPoseChangedEventV1(
     && Number.isFinite(event.timestamp);
 }
 
-export class AsyncInputExtension {
+export class AsyncInputExtension extends PhysicalKeyBlocks {
   private readonly runtime = Scratch.vm.runtime;
   private readonly keyBindings = new Map<string, Map<string, OwnedBinding>>();
   private readonly touchBindings = new Map<string, OwnedBinding>();
@@ -153,10 +157,14 @@ export class AsyncInputExtension {
   private disposed = false;
 
   constructor(private readonly featureFlags: FeatureFlags = FEATURE_FLAGS) {
+    super(featureFlags.asyncInput);
+    this.runtime.on('PROJECT_LOADED', this.handleLoaded);
     this.registerRuntimeListeners();
   }
 
   getInfo(): ScratchExtensionInfo {
+    const ja = /^ja(?:-|$)/i.test(Scratch.translate.language ?? '');
+    if (this.featureFlags.asyncInput) this.registerEventMenu(this.runtime);
     return {
       id: EXTENSION_ID,
       name: Scratch.translate(definitions.extensionName),
@@ -165,6 +173,7 @@ export class AsyncInputExtension {
       color1: extensionConfig.color1,
       color2: extensionConfig.color2,
       color3: extensionConfig.color3,
+      menus: this.featureFlags.asyncInput ? keyMenus(ja) : {},
       blocks: [...blockDefinitions, ...internalBlockDefinitions]
         .filter((block) =>
           this.featureFlags.asyncInput
@@ -173,11 +182,14 @@ export class AsyncInputExtension {
         .map((block) => ({
           opcode: block.opcode,
           blockType: Scratch.BlockType[block.blockType],
-          text: Scratch.translate(block.text),
+          text: ja && block.ja ? block.ja : Scratch.translate(block.text),
+          ...(block.blockType === 'EVENT' && {isEdgeActivated: false, shouldRestartExistingThreads: false}),
+          ...(['inputCode','inputSeconds','inputShift','keyReason','keyDelivery'].includes(block.opcode) && {disableMonitor: true}),
           arguments: Object.fromEntries(
             Object.entries(block.arguments).map(([name, argument]) => [
               name,
               {
+                ...argument,
                 type: Scratch.ArgumentType[argument.type],
                 defaultValue: argument.defaultValue
               }
@@ -331,6 +343,7 @@ export class AsyncInputExtension {
   stopAllInputListeners(_args: BlockArgs, util: ScratchBlockUtility): void {
     this.requireActiveRuntime();
     const owner = this.requireTarget(util);
+    this.clearAssignments(owner);
     this.removeAllBindingsForTarget(owner.id);
   }
 
@@ -369,15 +382,25 @@ export class AsyncInputExtension {
   };
 
   private readonly handleProjectBoundary = (): void => {
+    this.resetKeys();
     this.stopAllBindings();
   };
 
   private readonly handleTargetRemoved = (target?: TurboWarpTarget): void => {
-    if (target) this.removeAllBindingsForTarget(target.id);
+    if (target) {this.clearAssignments(target); this.removeAllBindingsForTarget(target.id);}
+  };
+
+  // The VM also disposes the old project on load, but keeps the extension instance.
+  private readonly handleLoaded = (): void => {
+    this.disposed = false;
+    this.registerRuntimeListeners();
+    this.handleProjectBoundary();
+    this.resumeKeys();
   };
 
   private readonly handleRuntimeDisposed = (): void => {
     this.disposed = true;
+    this.resetKeys(true);
     this.stopAllBindings();
     this.unregisterRuntimeListeners();
   };

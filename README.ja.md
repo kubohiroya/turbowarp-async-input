@@ -188,6 +188,14 @@ listener 1つ、TurboWarp TMのruntime event listener 1つだけを使います�
 
 `available()` は接続の有無、`acceptsInput()` は現在の受付状態を示します。`isDown('KeyA')`、`allDown(['ShiftLeft', 'KeyA'])`、`heldMs('KeyA')` で状態を確認できます。`onKey('KeyA', 'up', fn)` では解放時の保持時間を受け取れます。リセットでは解放通知を送りません。個別に購読を解除し、VM から切り離すときに `dispose()` を呼びます。
 
+### 作品で物理キーを使う
+
+ホストは状態を単独で作る代わりに、同じ入力源を `const detach = provideStageKeys(vm.runtime, source, clock)` で接続します。表示先を閉じたら `detach()` を呼びます。入力源を渡さない環境では「物理キー入力に対応している」が偽になります。ブラウザーのキー入力を自動で取得することはありません。
+
+例えば「物理キー Space を離したとき」に「この入力で押していた秒数」を読み、0.25 秒以上なら高く跳びます。左右の Shift とテンキーは別々のコードです。文字入力への切替は押下を解除し、解放ハットは起動しません。押下中の照会でコードが不明なら `UNKNOWN_CODE`、入力源がなければ `UNAVAILABLE` を「直前の物理キー操作の理由」で確認できます。
+
+Named Values と Events がある作品では「物理キー Space を押したときイベント ジャンプ を送る」を実行します。同じ個体の同じキーと押下・解放の組では最後に成功した登録が有効です。通知データは `type`、`code`、`shift`、`heldMs` に限ります。直前の受理・満杯・利用不可の件数を個体ごとに確認できます。満杯時に再送しません。全停止、再実行、作品切替で割り当てが消えます。
+
 ## キーボード入力
 
 キーIDには`KeyboardEvent.code`を使います。たとえば`KeyA`、`Digit1`、`ArrowLeft`、`Space`、`Enter`です。

@@ -170,6 +170,7 @@ describe('Async Input extension', () => {
   it('publishes key and touch blocks while keeping rollback flags independent', () => {
     expect(FEATURE_FLAGS.asyncInput).toBe(true);
     expect(FEATURE_FLAGS.poseInput).toBe(false);
+    const physical = ['keyAvailable', 'keyAccepted', 'keyDown', 'keyChord', 'keySeconds', 'whenKey', 'inputCode', 'inputSeconds', 'inputShift', 'assignKey', 'unassignKey', 'keyReason', 'keyDelivery'];
     const extensionInfo = new AsyncInputExtension().getInfo();
     expect(extensionInfo.docsURI).toBe(DOCS_URI);
     expect(extensionInfo.blockIconURI).toBe(BLOCK_ICON_URI);
@@ -186,7 +187,7 @@ describe('Async Input extension', () => {
         'listenForTouchAndBroadcast',
         'stopListeningForTouch',
         'stopAllInputListeners',
-        'listenForActorTouchAndBroadcast'
+        ...physical, 'listenForActorTouchAndBroadcast'
       ]);
 
     expect(new AsyncInputExtension({
@@ -204,7 +205,7 @@ describe('Async Input extension', () => {
       'stopListeningForPose',
       'stopAllPoseListeners',
       'stopAllInputListeners',
-      'listenForActorTouchAndBroadcast'
+      ...physical, 'listenForActorTouchAndBroadcast'
     ]);
 
     expect(new AsyncInputExtension({

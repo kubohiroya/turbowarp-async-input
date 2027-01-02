@@ -2,6 +2,9 @@
 var supported = /^(?:Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Enter|NumpadEnter|Arrow(?:Left|Right|Up|Down)|Backspace|Escape|Shift(?:Left|Right))$/;
 /** Opt in once per VM. The existing key-candidate API remains a keydown-only source. */
 function createStageKeys(source, clock = () => performance.now()) {
+	return trackStageKeys(source, clock);
+}
+function trackStageKeys(source, clock, changed) {
 	const pressed = /* @__PURE__ */ new Map();
 	const listeners = /* @__PURE__ */ new Set();
 	let disposed = false;
@@ -12,7 +15,7 @@ function createStageKeys(source, clock = () => performance.now()) {
 		if (disposed) return;
 		if (!acceptsInput() || input.isComposing) return reset("editing");
 		const { type, code } = input;
-		if (!supported.test(code)) return;
+		if (typeof code !== "string" || !supported.test(code)) return;
 		const start = pressed.get(code);
 		let heldMs = 0;
 		if (type === "down") {
@@ -29,14 +32,16 @@ function createStageKeys(source, clock = () => performance.now()) {
 			shift: !!input.shiftKey,
 			heldMs
 		});
+		changed?.(change);
 		for (const listener of [...listeners]) if (listeners.has(listener)) listener(change);
 	}, reset);
 	return {
 		available,
 		acceptsInput,
-		isDown: (code) => pressed.has(code),
-		allDown: (codes) => codes.length > 0 && codes.every((code) => pressed.has(code)),
+		isDown: (code) => acceptsInput() && pressed.has(code),
+		allDown: (codes) => acceptsInput() && codes.length > 0 && new Set(codes).size === codes.length && codes.every((code) => pressed.has(code)),
 		heldMs(code) {
+			if (!acceptsInput()) return 0;
 			const start = pressed.get(code);
 			return start === void 0 ? 0 : Math.max(0, clock() - start);
 		},
@@ -58,6 +63,36 @@ function createStageKeys(source, clock = () => performance.now()) {
 			listeners.clear();
 			remove?.();
 		}
+	};
+}
+var slot = Symbol.for("@kubohiroya/turbowarp-async-input/stage-keys/v1");
+/** The standalone extension and the host composition bundle have separate module scopes. */
+function stagePort(runtime) {
+	let port = Reflect.get(runtime, slot);
+	if (!port) {
+		port = {};
+		Object.defineProperty(runtime, slot, {
+			value: port,
+			configurable: true
+		});
+	}
+	return port;
+}
+/** Replace the display's input source without reviving held keys or leaking a previous subscription. */
+function provideStageKeys(runtime, source, clock = () => performance.now()) {
+	const port = stagePort(runtime);
+	port.keys?.dispose();
+	delete port.keys;
+	const resume = () => {
+		port.keys ??= trackStageKeys(source, clock, (event) => port.listener?.(event));
+	};
+	port.resume = resume;
+	resume();
+	return () => {
+		if (port.resume !== resume) return;
+		delete port.resume;
+		port.keys?.dispose();
+		delete port.keys;
 	};
 }
 //#endregion
@@ -369,4 +404,4 @@ function createAsyncInputComposition(options) {
 	});
 }
 //#endregion
-export { createAsyncInputComposition, createStageKeys };
+export { createAsyncInputComposition, createStageKeys, provideStageKeys };

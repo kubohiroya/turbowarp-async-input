@@ -1,3 +1,4 @@
+import {keyMenus} from './src/key-menus.js';
 import {defineConfig} from 'vite';
 import {extensionManifestPlugin} from '@kubohiroya/turbowarp-extension-manifest';
 import {extensionDistributionPlugin} from '@kubohiroya/turbowarp-extension-manifest/distribution-plugin';
@@ -19,7 +20,7 @@ export default defineConfig({
     }),
     extensionManifestPlugin({
       id: extensionConfig.id,
-      definitions
+      definitions: {...definitions, menus: keyMenus(false)}
     }),
     // An editor checks this file before it moves a project to another version.
     extensionDistributionPlugin({packageMetadata: packageJson, settings: extensionConfig})

@@ -190,6 +190,14 @@ Import `createStageKeys` from `@kubohiroya/turbowarp-async-input/composition`. C
 
 `available()` reports an attached source. `acceptsInput()` reports current permission. Read `isDown('KeyA')`, `allDown(['ShiftLeft', 'KeyA'])` or `heldMs('KeyA')`. Subscribe with `onKey('KeyA', 'up', fn)` to get the release duration. Reset clears held keys silently. Unsubscribe each listener and call `dispose()` when the VM detaches.
 
+### Physical key blocks
+
+To use the same source in a project, call `const detach = provideStageKeys(vm.runtime, source, clock)` instead of creating a separate key tracker. Call `detach()` when the display closes. Without a host source, the availability block returns false. Physical key blocks never install global keyboard listeners.
+
+For example, when Space is released, jump higher if the input was held for at least 0.25 seconds. The left and right Shift keys and numpad keys have distinct codes. Switching to text editing silently clears held keys. Check the last physical key error for `UNKNOWN_CODE` or `UNAVAILABLE`.
+
+With Named Values and Events installed, assign the Space press to a Jump event. A successful assignment replaces that target's previous assignment for the same code and edge. The payload contains only `type`, `code`, `shift` and `heldMs`. Read the last accepted, full and unavailable counts per target. Full deliveries are never retried. Stop, restart or project replacement clears assignments.
+
 ## Keyboard input
 
 Key IDs use `KeyboardEvent.code`, for example `KeyA`, `Digit1`, `ArrowLeft`, `Space`, or `Enter`. Multiple targets may listen for the same key without replacing each other. Re-registering the same key from the same target replaces only that target's binding.
@@ -385,6 +393,135 @@ Removes every key, pointer, and accumulated pose binding owned by the current ta
 | Type | Command |
 | Opcode | `stopAllInputListeners` |
 | Feature flag | `asyncInput` |
+
+### `physical keys available?`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Boolean |
+| Opcode | `keyAvailable` |
+
+### `stage accepts keys now?`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Boolean |
+| Opcode | `keyAccepted` |
+
+### `physical key [CODE] pressed?`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Boolean |
+| Opcode | `keyDown` |
+| `CODE` | String, default: `Space` |
+
+### `physical keys [CODE] and [SECOND] pressed?`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Boolean |
+| Opcode | `keyChord` |
+| `CODE` | String, default: `ShiftLeft` |
+| `SECOND` | String, default: `KeyA` |
+
+### `seconds holding physical key [CODE]`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `keySeconds` |
+| `CODE` | String, default: `Space` |
+
+### `when physical key [CODE] is [EDGE]`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Event |
+| Opcode | `whenKey` |
+| `CODE` | String, default: `Space` |
+| `EDGE` | String, default: `down` |
+
+### `this input key code`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `inputCode` |
+
+### `seconds held for this input`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `inputSeconds` |
+
+### `Shift pressed for this input?`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Boolean |
+| Opcode | `inputShift` |
+
+### `on physical key [CODE] [EDGE] send event [EVENT]`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `assignKey` |
+| `CODE` | String, default: `Space` |
+| `EDGE` | String, default: `down` |
+| `EVENT` | String, default: `` |
+
+### `clear physical key [CODE] [EDGE] assignment`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `unassignKey` |
+| `CODE` | String, default: `Space` |
+| `EDGE` | String, default: `down` |
+
+### `last physical key error`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `keyReason` |
+
+### `last key event [RESULT] count`
+
+
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `keyDelivery` |
+| `RESULT` | String, default: `full` |
 
 <!-- END GENERATED BLOCKS -->
 

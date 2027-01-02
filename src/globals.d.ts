@@ -35,6 +35,7 @@ interface TurboWarpRuntime {
 }
 
 interface ScratchBlockUtility {
+  thread?: object;
   target: TurboWarpTarget;
 }
 
@@ -54,15 +55,18 @@ interface ScratchExtensionInfo {
   color2: string;
   color3: string;
   blocks: ScratchBlockDefinition[];
+  menus?: Record<string, unknown>;
 }
 
 declare const Scratch: {
-  vm: {runtime: TurboWarpRuntime};
+  vm: {runtime: TurboWarpRuntime; editingTarget?: TurboWarpTarget};
   extensions: {
+    projectOpcode?(opcode: string): string;
     unsandboxed: boolean;
     register(extension: unknown): void;
   };
   BlockType: {
+    EVENT: string;
     COMMAND: string;
     BOOLEAN: string;
     REPORTER: string;
@@ -70,5 +74,5 @@ declare const Scratch: {
   ArgumentType: {
     STRING: string;
   };
-  translate(text: string): string;
+  translate: { (text: string): string; language?: string };
 };
