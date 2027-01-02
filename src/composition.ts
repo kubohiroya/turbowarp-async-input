@@ -723,3 +723,6 @@ export function createAsyncInputComposition(
 
   return Object.freeze(composition);
 }
+
+export {createStageKeys, type StageKeys, type StageKeySource, type StageKeySample, type StageKeyChange,
+  type StageKeyReset} from './stage-keys.js';

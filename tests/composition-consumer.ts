@@ -109,3 +109,9 @@ void keyEvent;
 void actorTouchEvent;
 input.releaseAll();
 directInput.releaseAll();
+
+import {createStageKeys, type StageKeySource, type StageKeys} from '@kubohiroya/turbowarp-async-input/composition';
+declare const physicalSource: StageKeySource;
+const physical: StageKeys = createStageKeys(physicalSource);
+physical.onKey('Space', 'up', event => void event.heldMs);
+physical.dispose();

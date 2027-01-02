@@ -316,6 +316,10 @@ function parseRuntimeBinding(runtimeVariable, value) {
 		operand
 	};
 }
+function ownsShortcut(target) {
+	if (isEditableTarget(target)) return true;
+	return !!target?.matches?.("button, a[href], dialog, [role=\"button\"], [role=\"dialog\"], [role=\"textbox\"], [role=\"menuitem\"]");
+}
 function isEditableTarget(target) {
 	if (!target || typeof target !== "object") return false;
 	const element = target;
@@ -341,7 +345,8 @@ var AsyncInputExtension = class {
 		_defineProperty(this, "runtimeDependencyFailureReported", false);
 		_defineProperty(this, "disposed", false);
 		_defineProperty(this, "handleKeyDown", (event) => {
-			if (event.repeat || event.isComposing || isEditableTarget(event.target)) return;
+			if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+			if ((event.composedPath?.() ?? [event.target]).some(ownsShortcut)) return;
 			const bindings = [...this.keyBindings.get(event.code)?.values() ?? []];
 			for (const binding of bindings) if (!this.writeFromBackgroundEvent(binding)) break;
 		});

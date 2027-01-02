@@ -182,6 +182,12 @@ target IDで識別します。actorタッチの互換blockは、実行したtarg
 listener 1つ、TurboWarp TMのruntime event listener 1つだけを使います。targetの削除は、そのtargetの
 束縛を取り除きます。緑の旗、プロジェクトの停止、runtimeの破棄はすべての束縛を取り除きます。
 
+### ホスト用の物理キー状態
+
+`@kubohiroya/turbowarp-async-input/composition` から `createStageKeys` を読み込み、VM ごとに `createStageKeys(source, clock)` を1回呼び出します。省略可能な時計は単調増加するミリ秒を返します。ホスト側は `acceptsInput()` と、購読解除関数を返す `subscribeStageKeys(sample, reset)` を提供します。ステージ操作の物理コードと修飾状態だけを渡し、フォーカス喪失、文書の非表示、編集・変換開始、切断、停止、作品切替でリセットします。既存の `keySource` と `waitForKeyCandidate` は引き続き押下だけを扱います。
+
+`available()` は接続の有無、`acceptsInput()` は現在の受付状態を示します。`isDown('KeyA')`、`allDown(['ShiftLeft', 'KeyA'])`、`heldMs('KeyA')` で状態を確認できます。`onKey('KeyA', 'up', fn)` では解放時の保持時間を受け取れます。リセットでは解放通知を送りません。個別に購読を解除し、VM から切り離すときに `dispose()` を呼びます。
+
 ## キーボード入力
 
 キーIDには`KeyboardEvent.code`を使います。たとえば`KeyA`、`Digit1`、`ArrowLeft`、`Space`、`Enter`です。

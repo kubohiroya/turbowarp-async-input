@@ -6,7 +6,8 @@ const distributionUrls = [
   new URL('../dist/extension-manifest.json', import.meta.url),
   new URL('../dist/extension-package.json', import.meta.url),
   new URL('../dist/composition.js', import.meta.url),
-  new URL('../dist/types/composition.d.ts', import.meta.url)
+  new URL('../dist/types/composition.d.ts', import.meta.url),
+  new URL('../dist/types/stage-keys.d.ts', import.meta.url)
 ];
 const before = await Promise.all(distributionUrls.map((url) => readFile(url, 'utf8')));
 const build = spawnSync('pnpm', ['run', 'build'], {stdio: 'inherit'});
